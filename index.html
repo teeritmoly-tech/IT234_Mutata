@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | E-Sports Team Manager</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #101321;
+            color: #f2f3fb;
+            font: 16px system-ui, sans-serif;
+        }
+        main { max-width: 960px; margin: auto; padding: 32px 20px; }
+        h1 { margin-top: 0; }
+        nav, form { display: flex; gap: 8px; flex-wrap: wrap; }
+        nav a, button, input { border-radius: 8px; padding: 9px 12px; }
+        nav a {
+            background: #242943;
+            color: #f2f3fb;
+            text-decoration: none;
+        }
+        nav a[aria-current="page"], button {
+            background: #8168ec;
+            color: #101321;
+            font-weight: 700;
+        }
+        button { border: 0; cursor: pointer; }
+        button.delete { background: #ffadb7; }
+        input {
+            border: 1px solid #535b83;
+            background: #101321;
+            color: #fff;
+            max-width: 100%;
+        }
+        .table-wrap { overflow-x: auto; margin-top: 16px; }
+        table { border-collapse: collapse; width: 100%; background: #1a1f34; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #343a57; }
+        th { background: #252a44; }
+        .error { color: #ffadb7; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>E-Sports Team Manager</h1>
+    <nav aria-label="เมนูหลัก">
+        {% for key, config in pages.items() %}
+            <a href="{{ url_for('view', page=key) }}"
+               {% if key == page %}aria-current="page"{% endif %}>
+                {{ config[0] }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    <h2>{{ title }}</h2>
+
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if page == "teams" %}
+        <form method="post" action="{{ url_for('change_team', action='add') }}">
+            <input name="name" placeholder="ชื่อทีมใหม่"
+                   aria-label="ชื่อทีมใหม่" maxlength="80" required>
+            <button type="submit">เพิ่มทีม</button>
+        </form>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    {% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}
+                    {% if page == "teams" %}<th scope="col">ลบทีม</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        {% if page == "teams" %}
+                            <td>{{ row[0] }}</td>
+                            <td>
+                                <form method="post"
+                                      action="{{ url_for('change_team', action='edit') }}">
+                                    <input type="hidden" name="team_id" value="{{ row[0] }}">
+                                    <input name="name" value="{{ row[1] }}"
+                                           aria-label="ชื่อทีม {{ row[0] }}"
+                                           maxlength="80" required>
+                                    <button type="submit">บันทึกชื่อ</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form method="post"
+                                      action="{{ url_for('change_team', action='delete') }}"
+                                      onsubmit="return confirm('ลบทีมนี้ใช่ไหม?')">
+                                    <input type="hidden" name="team_id" value="{{ row[0] }}">
+                                    <button class="delete" type="submit">ลบ</button>
+                                </form>
+                            </td>
+                        {% else %}
+                            {% for value in row %}<td>{{ value }}</td>{% endfor %}
+                        {% endif %}
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="{{ headers|length + (1 if page == 'teams' else 0) }}">
+                            ยังไม่มีข้อมูล
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
